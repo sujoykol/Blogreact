@@ -1,0 +1,155 @@
+<!-- Page Header Section -->
+<div class="mb-4">
+    <h2 class="fw-bold tracking-tight mb-1" style="color: #0f172a; font-size: 28px; font-weight: 700;">
+        Create New Post
+    </h2>
+    <p class="text-muted small m-0">Draft and publish fresh articles directly to your platform feed.</p>
+</div>
+
+<div class="row">
+    <!-- Grid optimization to span nicely inside the admin layout workspace -->
+    <div class="col-12 col-xl-9">
+        
+        <!-- Premium Form Container Card -->
+        <div class="card border-0 bg-white" style="border-radius: 16px; border: 1px solid #e2e8f0 !important; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.02), 0 2px 4px -1px rgba(0,0,0,0.02);">
+            <div class="card-body p-4 p-sm-5">
+                
+                <h5 class="fw-bold mb-4 d-flex align-items-center gap-2" style="color: #0f172a; font-size: 18px;">
+                    <i class="bi bi-file-earmark-plus text-primary"></i> Post Details
+                </h5>
+
+                <form action="/posts/create" method="POST" enctype="multipart/form-data">
+                    
+                    <!-- Post Title Input Group -->
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold text-muted small text-uppercase tracking-wider mb-2" style="font-size: 11px;">
+                            Post Title
+                        </label>
+                        <input 
+                            type="text" 
+                            name="title"
+                            class="form-control"
+                            placeholder="Enter an engaging title..."
+                            required
+                            style="padding: 12px 16px; border-radius: 10px; border: 2px solid #e2e8f0; font-size: 15px; transition: all 0.2s ease;"
+                        >
+                    </div>
+
+                    <!-- Post Description (WYSIWYG Target Container) -->
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold text-muted small text-uppercase tracking-wider mb-2" style="font-size: 11px;">
+                            Content Description
+                        </label>
+                        <!-- Maintained your structural id hook for text processors like CKEditor/TinyMCE if attached -->
+                        <textarea 
+                            id="editor" 
+                            name="description" 
+                            class="form-control" 
+                            rows="10" 
+                            placeholder="Write your article core body contents here..."
+                            style="border-radius: 10px; border: 2px solid #e2e8f0; font-size: 15px; transition: all 0.2s ease; padding: 16px;"
+                        ></textarea>
+                    </div>
+
+                    <!-- Meta Split Configuration Grid Line -->
+                    <div class="row g-4 mb-4">
+                        
+                        <!-- Category Selector Wrapper -->
+                        <div class="col-12 col-md-6">
+                            <label class="form-label fw-semibold text-muted small text-uppercase tracking-wider mb-2" style="font-size: 11px;">
+                                Classification Category
+                            </label>
+                            <select 
+                                name="category" 
+                                class="form-select"
+                                required
+                                style="padding: 12px 16px; border-radius: 10px; border: 2px solid #e2e8f0; font-size: 15px; transition: all 0.2s ease; cursor: pointer; background-color: #f8fafc;"
+                            >
+                                <option value="" disabled selected hidden>Select a Category...</option>
+                                <% categories.forEach(category => { %>
+                                    <option value="<%= category._id %>">
+                                        <%= category.name %>
+                                    </option>
+                                <% }) %>
+                            </select>
+                        </div>
+
+                        <!-- Publishing Status Selector Wrapper -->
+                        <div class="col-12 col-md-6">
+                            <label class="form-label fw-semibold text-muted small text-uppercase tracking-wider mb-2" style="font-size: 11px;">
+                                Visibility Status
+                            </label>
+                            <select 
+                                name="status" 
+                                class="form-select"
+                                required
+                                style="padding: 12px 16px; border-radius: 10px; border: 2px solid #e2e8f0; font-size: 15px; transition: all 0.2s ease; cursor: pointer; background-color: #f8fafc;"
+                            >
+                                <option value="draft">Draft</option>
+                                <option value="published">Published</option>
+                            </select>
+                        </div>
+                        
+                    </div>
+
+                    <!-- Cover Image Media Input Group -->
+                    <div class="mb-5">
+                        <label class="form-label fw-semibold text-muted small text-uppercase tracking-wider mb-2" style="font-size: 11px;">
+                            Featured Cover Image
+                        </label>
+                        <input 
+                            type="file" 
+                            name="image" 
+                            class="form-control file-input-custom"
+                            accept="image/*"
+                            style="border-radius: 10px; border: 2px solid #e2e8f0; font-size: 15px; transition: all 0.2s ease; background-color: #f8fafc;"
+                        >
+                        <div class="form-text mt-2 text-muted" style="font-size: 12px;">
+                            Supported formats: JPEG, PNG, WEBP. Optimal display crop ratio is 4:3.
+                        </div>
+                    </div>
+
+                    <!-- Action Button Bar Area -->
+                    <div class="pt-3 d-flex gap-2 border-top" style="border-top-color: #f1f5f9 !important;">
+                        <button type="submit" class="btn btn-primary px-4 py-2.5 fw-semibold d-inline-flex align-items-center gap-2" style="border-radius: 10px; background: #2563eb; border: none; font-size: 15px; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);">
+                            <i class="bi bi-check2-circle"></i> Create Post
+                        </button>
+                        <a href="/posts" class="btn btn-light px-4 py-2.5 fw-semibold border" style="border-radius: 10px; font-size: 15px; color: #475569; background: #f8fafc;">
+                            Cancel
+                        </a>
+                    </div>
+
+                </form>
+
+            </div>
+        </div>
+
+    </div>
+</div>
+
+
+<!-- Extra utility matching overall interface controls focus effects -->
+<style>
+    .form-control:focus, .form-select:focus {
+        border-color: #2563eb !important;
+        background-color: #fff !important;
+        box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1) !important;
+        outline: 0;
+    }
+    /* Sleek custom styling for native webkit file selector buttons */
+    .file-input-custom::file-selector-button {
+        background-color: #0f172a;
+        color: #ffffff;
+        border: none;
+        padding: 6px 12px;
+        margin-right: 12px;
+        border-radius: 6px;
+        font-weight: 500;
+        font-size: 13px;
+        cursor: pointer;
+        transition: background-color 0.2s;
+    }
+    .file-input-custom::file-selector-button:hover {
+        background-color: #1e293b;
+    }
+</style>

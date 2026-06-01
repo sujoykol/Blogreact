@@ -1,0 +1,108 @@
+<div class="mb-4">
+    <h2 class="fw-bold tracking-tight mb-1" style="color: #0f172a; font-size: 28px; font-weight: 700;">
+        Modify User Profile
+    </h2>
+    <p class="text-muted small m-0">Update account credentials, operational roles, and access parameters.</p>
+</div>
+
+<div class="row">
+    <div class="col-12 col-md-8 col-lg-6">
+        
+        <div class="card border-0 bg-white" style="border-radius: 16px; border: 1px solid #e2e8f0 !important; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.02), 0 2px 4px -1px rgba(0,0,0,0.02);">
+            <div class="card-body p-4 p-sm-5">
+                
+                <h5 class="fw-bold mb-4 d-flex align-items-center gap-2" style="color: #0f172a; font-size: 18px;">
+                    <i class="bi bi-pencil-square text-primary"></i> Edit Account Info
+                </h5>
+
+                <form action="/users/edit/<%= user._id %>" method="POST">
+                    
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold text-muted small text-uppercase tracking-wider mb-2" style="font-size: 11px;">
+                            Full Name
+                        </label>
+                        <div class="position-relative">
+                            <span class="position-absolute top-50 start-0 translate-middle-y ms-3 text-muted" style="line-height: 0;">
+                                <i class="bi bi-person"></i>
+                            </span>
+                            <input 
+                                type="text" 
+                                name="name"
+                                class="form-control"
+                                value="<%= user.name %>"
+                                placeholder="John Doe"
+                                required
+                                style="padding: 12px 16px 12px 40px; border-radius: 10px; border: 2px solid #e2e8f0; font-size: 15px; transition: all 0.2s ease;"
+                            >
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold text-muted small text-uppercase tracking-wider mb-2" style="font-size: 11px;">
+                            Email Address
+                        </label>
+                        <div class="position-relative">
+                            <span class="position-absolute top-50 start-0 translate-middle-y ms-3 text-muted" style="line-height: 0;">
+                                <i class="bi bi-envelope"></i>
+                            </span>
+                            <input 
+                                type="email" 
+                                name="email"
+                                class="form-control"
+                                value="<%= user.email %>"
+                                placeholder="name@example.com"
+                                required
+                                style="padding: 12px 16px 12px 40px; border-radius: 10px; border: 2px solid #e2e8f0; font-size: 15px; transition: all 0.2s ease;"
+                            >
+                        </div>
+                    </div>
+
+                    <div class="mb-5">
+                        <label class="form-label fw-semibold text-muted small text-uppercase tracking-wider mb-2" style="font-size: 11px;">
+                            System Access Role
+                        </label>
+                        <div class="position-relative">
+                            <span class="position-absolute top-50 start-0 translate-middle-y ms-3 text-muted" style="line-height: 0; z-index: 5;">
+                                <i class="bi bi-shield-check"></i>
+                            </span>
+                            <select 
+                                name="role" 
+                                class="form-select"
+                                required
+                                style="padding: 12px 16px 12px 40px; border-radius: 10px; border: 2px solid #e2e8f0; font-size: 15px; transition: all 0.2s ease; cursor: pointer; background-color: #f8fafc;"
+                            >
+                                <option value="admin" <%= user.role === "admin" ? "selected" : "" %>>
+                                    Admin (Full Control)
+                                </option>
+                                <option value="editor" <%= user.role === "editor" ? "selected" : "" %>>
+                                    Editor (Content Management Only)
+                                </option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="pt-2 d-flex gap-2">
+                        <button type="submit" class="btn btn-primary px-4 py-2.5 fw-semibold d-inline-flex align-items-center gap-2" style="border-radius: 10px; background: #2563eb; border: none; font-size: 15px; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);">
+                            <i class="bi bi-check2-circle"></i> Update User
+                        </button>
+                        <a href="/users" class="btn btn-light px-4 py-2.5 fw-semibold border" style="border-radius: 10px; font-size: 15px; color: #475569; background: #f8fafc;">
+                            Cancel
+                        </a>
+                    </div>
+
+                </form>
+
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<style>
+    .form-control:focus, .form-select:focus {
+        border-color: #2563eb !important;
+        background-color: #fff !important;
+        box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1) !important;
+        outline: 0;
+    }
+</style>

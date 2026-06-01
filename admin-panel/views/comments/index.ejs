@@ -1,0 +1,112 @@
+<div class="mb-4">
+    <h2 class="fw-bold tracking-tight mb-1" style="color: #0f172a; font-size: 28px; font-weight: 700;">
+        Comment Management
+    </h2>
+    <p class="text-muted small m-0">Review user feedback, approve pending responses, or moderate platform engagement.</p>
+</div>
+
+<div class="card border-0 bg-white" style="border-radius: 16px; border: 1px solid #e2e8f0 !important; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.02), 0 2px 4px -1px rgba(0,0,0,0.02);">
+    
+    <div class="table-responsive">
+        <table class="table align-middle mb-0" style="font-size: 15px;">
+            
+            <thead style="background-color: #f8fafc;">
+                <tr>
+                    <th scope="col" class="text-uppercase tracking-wider fw-semibold text-muted py-3 px-4" style="font-size: 12px; width: 180px;">User</th>
+                    <th scope="col" class="text-uppercase tracking-wider fw-semibold text-muted py-3 px-4" style="font-size: 12px; max-width: 200px;">Target Post</th>
+                    <th scope="col" class="text-uppercase tracking-wider fw-semibold text-muted py-3 px-4" style="font-size: 12px;">Comment Excerpt</th>
+                    <th scope="col" class="text-uppercase tracking-wider fw-semibold text-muted py-3 px-4" style="font-size: 12px; width: 130px;">Status</th>
+                    <th scope="col" class="text-uppercase tracking-wider fw-semibold text-muted py-3 px-4 text-end" style="font-size: 12px; width: 180px;">Actions</th>
+                </tr>
+            </thead>
+            
+            <tbody style="border-top: 1px solid #e2e8f0;">
+                <% if(comments && comments.length > 0) { %>
+                    <% comments.forEach(comment => { %>
+                        <tr>
+                            <td class="py-3 px-4">
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="avatar-ring d-flex align-items-center justify-content-center text-secondary fw-medium" style="width: 32px; height: 32px; background-color: #f1f5f9; border-radius: 50%; font-size: 13px;">
+                                        <%= (comment.user?.name || 'U').charAt(0).toUpperCase() %>
+                                    </div>
+                                    <span class="fw-semibold text-dark" style="color: #0f172a;"><%= comment.user?.name || "Anonymous" %></span>
+                                </div>
+                            </td>
+                            
+                            <td class="py-3 px-4">
+                                <div class="text-muted style-text-truncate" style="max-width: 200px;" title="<%= comment.post?.title %>">
+                                    <i class="bi bi-link-45deg"></i> <%= comment.post?.title || "Deleted Post" %>
+                                </div>
+                            </td>
+                            
+                            <td class="py-3 px-4">
+                                <div class="text-secondary style-comment-wrap" style="max-width: 400px;">
+                                    <%= comment.comment %>
+                                </div>
+                            </td>
+                            
+                            <td class="py-3 px-4">
+                                <% if(comment.status === "approved") { %>
+                                    <span class="badge px-2.5 py-1.5 rounded-pill fw-medium" style="background-color: #f0fdf4; color: #16a34a; font-size: 12px;">
+                                        <span class="d-inline-block rounded-circle bg-success me-1" style="width: 6px; height: 6px; vertical-align: middle;"></span> Approved
+                                    </span>
+                                <% } else { %>
+                                    <span class="badge px-2.5 py-1.5 rounded-pill fw-medium" style="background-color: #fef3c7; color: #d97706; font-size: 12px;">
+                                        <span class="d-inline-block rounded-circle bg-warning me-1" style="width: 6px; height: 6px; vertical-align: middle;"></span> Pending
+                                    </span>
+                                <% } %>
+                            </td>
+                            
+                            <td class="py-3 px-4 text-end">
+                                <div class="d-inline-flex gap-2">
+                                    <% if(comment.status === "pending") { %>
+                                        <a href="/comments/approve/<%= comment._id %>" class="btn btn-sm btn-light border px-2.5 py-1.5 d-inline-flex align-items-center gap-1.5 fw-medium action-approve-btn" style="border-radius: 6px; font-size: 13px; color: #16a34a;">
+                                            <i class="bi bi-check2"></i> Approve
+                                        </a>
+                                    <% } %>
+                                    <a href="/comments/delete/<%= comment._id %>" class="btn btn-sm btn-light border px-2.5 py-1.5 d-inline-flex align-items-center gap-1.5 fw-medium action-delete-btn" onclick="return confirm('Are you sure you want to permanently delete this comment?')" style="border-radius: 6px; font-size: 13px; color: #dc3545;">
+                                        <i class="bi bi-trash"></i> Delete
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    <% }) %>
+                <% } else { %>
+                    <tr>
+                        <td colspan="5" class="text-center py-5 text-muted">
+                            <i class="bi bi-chat-square-text fs-1 d-block mb-2 opacity-50"></i>
+                            No reader feedback or comments found on the platform database.
+                        </td>
+                    </tr>
+                <% } %>
+            </tbody>
+
+        </table>
+    </div>
+</div>
+
+<style>
+    .table tbody tr {
+        transition: background-color 0.15s ease;
+    }
+    .table tbody tr:hover {
+        background-color: #f8fafc;
+    }
+    .action-approve-btn:hover {
+        background-color: #f0fdf4 !important;
+        border-color: #bbf7d0 !important;
+    }
+    .action-delete-btn:hover {
+        background-color: #fff5f5 !important;
+        border-color: #fca5a5 !important;
+    }
+    .style-text-truncate {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .style-comment-wrap {
+        word-break: break-word;
+        white-space: normal;
+    }
+</style>
