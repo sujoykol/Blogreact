@@ -11,6 +11,7 @@ const userSchema = new mongoose.Schema({
         trim: true
 
     },
+    
 
     email: {
 
@@ -48,6 +49,12 @@ const userSchema = new mongoose.Schema({
         default: "user"
 
     },
+    favorites: [
+    {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Post"
+    }
+  ],
 
     status: {
 
@@ -108,7 +115,10 @@ const userSchema = new mongoose.Schema({
 
     }
 
-}, {
+},
+
+
+{
 
     timestamps: true
 

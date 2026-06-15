@@ -11,6 +11,7 @@ const role = require("../middleware/role");
 const upload = require("../middleware/upload");
 
 const fs = require("fs");
+const path = require("path");
 // ======================
 // Post List
 // ======================
@@ -18,7 +19,7 @@ const fs = require("fs");
 router.get(
     "/posts",
     auth,
-    role("superadmin", "admin"),
+    role("superadmin", "admin","editor"),
 
     async (req, res) => {
 
@@ -37,6 +38,9 @@ router.get(
             }
 
         };
+        if (req.session.user.role === "editor") {
+            query.author = req.session.user.id;
+        }
 
         // paginate
         const posts = await Post.paginate(
@@ -45,7 +49,7 @@ router.get(
 
                 page,
 
-                limit: 5,
+                limit: 10,
 
                 sort: {
                     createdAt: -1
@@ -77,7 +81,7 @@ router.get(
 router.get(
     "/posts/create",
     auth,
-    role("superadmin", "admin"),
+    role("superadmin", "admin", "editor"),
 
     async (req, res) => {
 
@@ -107,8 +111,7 @@ router.get(
 router.post(
     "/posts/create",
     auth,
-    role("superadmin", "admin"),
-
+    role("superadmin", "admin","editor"),
     upload.single("image"),
 
     async (req, res) => {
@@ -126,16 +129,12 @@ router.post(
                 .toLowerCase()
                 .replace(/\s+/g, "-");
 
-            await Post.create({
+            const post = await Post.create({
 
                 title,
-
                 slug,
-
                 description,
-
                 category,
-
                 status,
 
                 image: req.file
@@ -144,6 +143,18 @@ router.post(
 
                 author: req.session.user.id
 
+            });
+
+            global.io.to("admin").emit("new_article", {
+                title: post.title,
+                author: req.session.user.name,
+                message: "A new article has been submitted"
+            });
+
+            global.io.to("superadmin").emit("new_article", {
+                title: post.title,
+                author: req.session.user.name,
+                message: "A new article has been submitted"
             });
 
             res.redirect("/posts");
@@ -212,8 +223,9 @@ router.post(
         if (req.file) {
 
             // old image path
-            const oldImagePath =
-                "public/uploads/" + post.image;
+            
+            if(post.image){
+            const oldImagePath = path.join(__dirname, "../uploads", post.image);
 
             // delete old image
             if (fs.existsSync(oldImagePath)) {
@@ -221,6 +233,7 @@ router.post(
                 fs.unlinkSync(oldImagePath);
 
             }
+        }
 
             imageName = req.file.filename;
         }

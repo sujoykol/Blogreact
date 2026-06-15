@@ -1,10 +1,25 @@
 const express = require("express");
 const mongoose = require("mongoose");
 const session = require("express-session");
-require("dotenv").config();
 const expressLayouts = require("express-ejs-layouts");
 const flash = require("connect-flash");
 const cors = require("cors");
+const http = require("http");
+const { Server } = require("socket.io");
+
+require("dotenv").config();
+
+const app = express();
+const server = http.createServer(app);
+
+const io = new Server(server, {
+    cors: {
+        origin: "*",
+        methods: ["GET", "POST"]
+    }
+});
+
+global.io = io;
 
 // Import Routes
 const authRoutes = require("./routes/authRoutes");
@@ -15,7 +30,7 @@ const postRoutes = require("./routes/postRoutes");
 const commentRoutes = require("./routes/commentRoutes");
 const frontendAuthRoutes = require("./routes/frontendAuthRoutes");
 
-const app = express();
+//const app = express();
 
 const path =
     require("path");
@@ -80,6 +95,23 @@ app.use(postRoutes);
 app.use(commentRoutes);
 app.use(frontendAuthRoutes);
 
+
+io.on("connection", (socket) => {
+
+    console.log("User Connected:", socket.id);
+
+    socket.on("join", (role) => {
+        socket.join(role);
+
+        console.log(`Joined room: ${role}`);
+    });
+
+    socket.on("disconnect", () => {
+        console.log("User Disconnected");
+    });
+
+});
+
 // ======================
 // MongoDB Connection
 // ======================
@@ -93,6 +125,6 @@ mongoose
 // ======================
 // Server Initialization
 // ======================
-app.listen(3000, () => {
+server.listen(3000, () => {
     console.log("Server Running on Port 3000");
 });

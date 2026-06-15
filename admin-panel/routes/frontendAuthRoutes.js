@@ -3,6 +3,9 @@ const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const auth = require("../middleware/auth");
 const User = require("../models/User");
+const Post = require("../models/Post");
+const Category = require("../models/Category");
+const Comment = require("../models/Comment");
 const router = express.Router();
 
 const multer = require("multer");
@@ -415,5 +418,477 @@ router.post(
         }
     }
 );
+
+router.post("/api/posts", auth, async (req, res) => {
+  try {
+    const post = await Post.create({
+      title: req.body.title,
+      description: req.body.description,
+      image: req.body.image,
+      category: req.body.category,
+      author: req.user.id,
+      featured: req.body.featured || false,
+      status: req.body.status || "draft",
+    });
+
+    res.status(201).json({
+      message: "Post created successfully",
+      post,
+    });
+  } catch (error) {
+    res.status(500).json({ message: "Server error" });
+  }
+});
+
+router.put("/api/posts/:id", auth, async (req, res) => {
+  try {
+    const post = await Post.findById(req.params.id);
+
+    if (!post) {
+      return res.status(404).json({ message: "Post not found" });
+    }
+
+    // ✅ FIXED HERE
+    if (post.author.toString() !== req.user.id) {
+      return res.status(403).json({ message: "Not allowed" });
+    }
+
+    const updatedPost = await Post.findByIdAndUpdate(
+      req.params.id,
+      req.body,
+      { new: true }
+    );
+
+    res.status(200).json({
+      message: "Post updated successfully",
+      post: updatedPost,
+    });
+  } catch (error) {
+    res.status(500).json({ message: "Server error" });
+  }
+});
+
+router.get("/api/my-posts", auth, async (req, res) => {
+  try {
+    const posts = await Post.find({
+      author: req.user.id,
+    })
+      .populate("category", "name")
+      .sort({ createdAt: -1 });
+
+    res.status(200).json(posts);
+  } catch (error) {
+    res.status(500).json({ message: "Server error" });
+  }
+});
+
+router.delete("/api/my-posts/:id", auth, async (req, res) => {
+  try {
+    const post = await Post.findOne({
+      _id: req.params.id,
+      author: req.user.id,
+    });
+
+    if (!post) {
+      return res.status(404).json({
+        message: "Post not found",
+      });
+    }
+
+    // Prevent deletion of published posts
+    if (post.status === "published") {
+      return res.status(400).json({
+        message: "Published posts cannot be deleted",
+      });
+    }
+
+    await post.deleteOne();
+
+    res.status(200).json({
+      message: "Post deleted successfully",
+    });
+  } catch (error) {
+    res.status(500).json({
+      message: "Server error",
+    });
+  }
+});
+
+router.get("/api/featured-posts", async (req, res) => {
+  try {
+    const posts = await Post.find({
+      status: "published",
+      featured: true,
+    })
+      .populate("category", "name")
+      .sort({ createdAt: -1 })
+      .limit(5);
+
+    res.status(200).json(posts);
+  } catch (error) {
+    res.status(500).json({
+      message: "Server error",
+    });
+  }
+});
+
+router.get("/api/latest-posts", async (req, res) => {
+  try {
+    const posts = await Post.find({
+      status: "published",
+    })
+      .populate("category", "name")
+      .sort({ createdAt: -1 })
+      .limit(9);
+
+    res.status(200).json(posts);
+  } catch (error) {
+    res.status(500).json({
+      message: "Server error",
+    });
+  }
+});
+
+router.get("/api/categories", async (req, res) => {
+  try {
+    const categories = await Category.find()
+      .sort({ name: 1 });
+
+    res.status(200).json(categories);
+  } catch (error) {
+    res.status(500).json({
+      message: "Server Error",
+    });
+  }
+});
+
+router.get("/api/posts/category/:slug", async (req, res) => {
+  try {
+
+    const category = await Category.findOne({
+      slug: req.params.slug
+    });
+
+    if (!category) {
+      return res.status(404).json({
+        message: "Category not found"
+      });
+    }
+
+    const posts = await Post.find({
+      category: category._id,
+      status: "published"
+    })
+      .populate("author", "name")
+      .populate("category", "name slug")
+      .sort({ createdAt: -1 });
+
+    res.status(200).json(posts);
+
+  } catch (error) {
+
+    console.log(error);
+
+    res.status(500).json({
+      message: "Server Error"
+    });
+
+  }
+});
+
+router.get("/api/post/:slug", async (req, res) => {
+  try {
+    const post = await Post.findOne({
+      slug: req.params.slug,
+      status: "published",
+    })
+      .populate("author", "name")
+      .populate("category", "name slug");
+
+    if (!post) {
+      return res.status(404).json({
+        message: "Post not found",
+      });
+    }
+
+    res.status(200).json(post);
+  } catch (error) {
+    console.log(error);
+
+    res.status(500).json({
+      message: "Server Error",
+    });
+  }
+});
+
+router.post(
+  "/api/favorites/:postId",
+  auth,
+  async (req, res) => {
+    try {
+
+      const post = await Post.findById(
+        req.params.postId
+      );
+
+      if (!post) {
+        return res.status(404).json({
+          message: "Post not found"
+        });
+      }
+
+      // User cannot favorite own article
+      if (
+        post.author.toString() ===
+        req.user.id
+      ) {
+        return res.status(400).json({
+          message:
+            "You cannot favorite your own article"
+        });
+      }
+
+      const user = await User.findById(
+        req.user.id
+      );
+
+      const alreadyFavorited =
+        user.favorites.includes(
+          req.params.postId
+        );
+
+      if (alreadyFavorited) {
+        return res.status(400).json({
+          message:
+            "Already in favorites"
+        });
+      }
+
+      user.favorites.push(
+        req.params.postId
+      );
+
+      await user.save();
+
+      res.status(200).json({
+        message:
+          "Added to favorites"
+      });
+
+    } catch (error) {
+
+      console.log(error);
+
+      res.status(500).json({
+        message: "Server Error"
+      });
+
+    }
+  }
+);
+
+router.delete(
+  "/api/favorites/:postId",
+  auth,
+  async (req, res) => {
+    try {
+
+      const user = await User.findById(
+        req.user.id
+      );
+
+      user.favorites =
+        user.favorites.filter(
+          item =>
+            item.toString() !==
+            req.params.postId
+        );
+
+      await user.save();
+
+      res.status(200).json({
+        message: "Removed"
+      });
+
+    } catch (error) {
+
+      res.status(500).json({
+        message: "Server Error"
+      });
+
+    }
+  }
+);
+
+router.get(
+  "/api/my-favorites",
+  auth,
+  async (req, res) => {
+
+    try {
+
+      const user = await User.findById(
+        req.user.id
+      ).populate({
+        path: "favorites",
+        populate: {
+          path: "category",
+          select: "name slug"
+        }
+      });
+
+      res.status(200).json(
+        user.favorites
+      );
+
+    } catch (error) {
+
+      res.status(500).json({
+        message: "Server Error"
+      });
+
+    }
+  }
+);
+
+
+router.post(
+  "/api/comments/:postId",
+  auth,
+  async (req, res) => {
+    try {
+
+      const { comment } = req.body;
+
+      if (!comment?.trim()) {
+        return res.status(400).json({
+          message: "Comment is required",
+        });
+      }
+
+      const post = await Post.findById(
+        req.params.postId
+      );
+
+      if (!post) {
+        return res.status(404).json({
+          message: "Post not found",
+        });
+      }
+
+      // Prevent self-commenting
+      if (
+        post.author.toString() ===
+        req.user.id
+      ) {
+        return res.status(400).json({
+          message:
+            "You cannot comment on your own article",
+        });
+      }
+
+      const newComment =
+        await Comment.create({
+          post: post._id,
+          user: req.user.id,
+          comment,
+        });
+
+      res.status(201).json({
+        message: "Comment added",
+        comment: newComment,
+      });
+
+    } catch (error) {
+
+      console.log(error);
+
+      res.status(500).json({
+        message: "Server error",
+      });
+
+    }
+  }
+);
+
+
+router.get(
+  "/api/comments/:postId",
+  async (req, res) => {
+    try {
+
+      const comments =
+        await Comment.find({
+          post: req.params.postId,
+          status: "active",
+        })
+          .populate(
+            "user",
+            "name image"
+          )
+          .sort({
+            createdAt: -1,
+          });
+
+      res.status(200).json(
+        comments
+      );
+
+    } catch (error) {
+
+      res.status(500).json({
+        message: "Server error",
+      });
+
+    }
+  }
+);
+router.delete(
+  "/api/comments/:id",
+  auth,
+  async (req, res) => {
+    try {
+
+      const comment =
+        await Comment.findById(
+          req.params.id
+        );
+
+      if (!comment) {
+        return res.status(404).json({
+          message:
+            "Comment not found",
+        });
+      }
+
+      if (
+        comment.user.toString() !==
+        req.user.id
+      ) {
+        return res.status(403).json({
+          message:
+            "Unauthorized",
+        });
+      }
+
+      await comment.deleteOne();
+
+      res.status(200).json({
+        message:
+          "Comment deleted",
+      });
+
+    } catch (error) {
+
+      res.status(500).json({
+        message:
+          "Server error",
+      });
+
+    }
+  }
+);
+
+
 
 module.exports = router;

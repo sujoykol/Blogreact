@@ -28,7 +28,7 @@ const App = () => {
                 />
 				 <Route
                     path="/change-password"
-                    element={
+                      element={
                         <ProtectedRoute>
                             <ChangePasword />
                         </ProtectedRoute>
@@ -36,10 +36,10 @@ const App = () => {
                 />
 				
                 <Route path="/blogs" element={<Blog />} />
-                <Route path="/detail" element={<Detail />} />
                 <Route path="/my-blogs" element={<MyBlogs />} />
-                
+                <Route path="/category/:slug" element={<Blog />}/>          
                 <Route path="/saved-blogs" element={<FavBlog />} />
+                <Route path="/blog/:slug" element={<Detail />} />
             </Routes>
         </BrowserRouter>
     );

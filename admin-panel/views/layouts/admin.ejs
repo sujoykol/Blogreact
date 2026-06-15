@@ -341,6 +341,29 @@
         }
     });
 </script>
+<script src="/socket.io/socket.io.js"></script>
+
+<script>
+    const socket = io();
+
+    <% if (user) { %>
+
+        socket.emit("join", "<%= user.role %>");
+
+        socket.on("new_article", (data) => {
+
+            console.log(data);
+
+            alert(
+                `${data.author} submitted "${data.title}"`
+            );
+
+        });
+
+    <% } %>
+</script>
+
+</body>
 
 
 </body>
